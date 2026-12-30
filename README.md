@@ -78,4 +78,43 @@ The **reorder list** on the dashboard fills itself: a helper column numbers ever
 
 ---
 
+### 🧭 Approach
+
+1. **Requirements from store managers.** They needed to know what to reorder this week, which stock was tying up cash and how each store was trending, in a tool they already use.
+2. **One source of truth.** Every sale lives in one Excel table; every other number is a formula on top of it, so adding a row updates the whole file.
+3. **Inventory rules as settings.** Days in period, safety buffer and overstock threshold sit on the Settings sheet, so managers can test a different stock policy without touching a formula.
+4. **Exceptions first.** The dashboard leads with what needs action (the reorder list and stock status), not just totals.
+
+### 📐 Key formulas
+
+| Purpose | Formula |
+|---|---|
+| Units sold per SKU | `=SUMIFS(Sales[Units],Sales[SKU],A2)` |
+| Closing stock | `=H2+I2-J2` (opening + received − sold) |
+| Reorder point | `=ROUNDUP(L2*G2*(1+Settings!$B$4),0)` |
+| Stock status | `=IF(K2<=0,"Out of stock",IF(K2<=N2,"Reorder now",IF(M2>Settings!$B$5,"Overstock","Healthy")))` |
+| Store filter on KPIs | `=IF($C$5="All stores",SUM(Sales[Revenue]),SUMIFS(Sales[Revenue],Sales[Store],$C$5))` |
+| Price lookup in sales | `=INDEX(Products[Selling Price],MATCH(D2,Products[SKU],0))` |
+| Auto-built reorder list | `=IFERROR(INDEX(Products[SKU],SMALL(Products[Reorder Seq],1)),"")` |
+
+### ✅ Data quality controls
+
+- Drop-down lists for store and SKU stop typos from breaking the lookups.
+- Units are limited to whole numbers between 1 and 50.
+- Every lookup is wrapped in `IFERROR` so a missing SKU shows a blank, not an error.
+
+### ⚠️ Assumptions and limitations
+
+- The data is synthetic and covers one quarter (Oct–Dec 2025).
+- Lead times are fixed per supplier; real lead times vary.
+- Average daily sales uses the whole quarter; a weighted recent average would react faster to trends.
+
+### 🔜 Next steps
+
+- Load sales automatically from the billing system with Power Query.
+- Add an ABC classification so the most valuable SKUs get tighter stock rules.
+- Move the dashboard to Power BI once more than one person needs it at the same time.
+
+---
+
 👤 **Premveer Yadav** · Business Analyst · [LinkedIn](https://www.linkedin.com/in/premveeryadavofficial/)
