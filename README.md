@@ -9,6 +9,8 @@ An interactive Excel workbook for a 4-store grocery and FMCG retailer in Madhya 
 
 > The data is synthetic and was generated for this project.
 
+![Preview of the Excel dashboard: KPI cards, revenue by category and stock status](dashboard-preview.svg)
+
 ---
 
 ### 📌 Business problem
